@@ -9,6 +9,10 @@
 // The code you type on the admin page. Choose something only you know.
 const ADMIN_KEY = 'CHANGE-ME';
 
+// The Google Sheet that stores the answers (the long id in its address).
+// Leave empty when the script is opened from the sheet (Extensions > Apps Script).
+const SHEET_ID = '1biwMB2cdbXPioQ-daea_MXLE4VjdWHkZ_kTxeR1x7zM';
+
 const SHEET_NAME = 'RSVP';
 const HEADERS = [
   'id', 'updatedAt', 'createdAt', 'name', 'attending', 'adults', 'children',
@@ -20,7 +24,7 @@ const HEADERS_HE = [
 ];
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) {
     sh = ss.insertSheet(SHEET_NAME);

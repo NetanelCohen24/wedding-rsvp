@@ -2,7 +2,7 @@
 window.RSVP_CONFIG = {
   // הכתובת שמקבלים מ-Google Apps Script (Deploy > Web app URL).
   // כל עוד ריק, האתר עובד במצב הדגמה: התשובות נשמרות רק בדפדפן שלך.
-  scriptUrl: "",
+  scriptUrl: "https://script.google.com/macros/s/AKfycbwN8nB1JgsdBHMlrDX8OQIIEIDc_qRieR5zG_uruX4Plp1hON5mGIoDG_QAiPufIXrpAQ/exec",
 
   // ריק = ההזמנה בצרפתית שבנויה בתוך הדף (מומלץ, חדה בכל טלפון).
   // אפשר במקום זה לשים שם של קובץ תמונה באותה תיקייה, למשל "invitation.jpg".
