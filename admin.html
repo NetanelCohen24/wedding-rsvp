@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ניהול אישורי הגעה</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+/* VOICE work, warm: a guest book kept by the family
+   IDEA the guest list as a seating plan: every confirmed person is a seat, grouped by household
+   PICTURE dots of people, family by family, filling up as answers come in
+   COLOUR same eucalyptus green as the invitation, white, deep ink, wine red for "not coming"
+   TYPE Frank Ruhl Libre for titles and big numbers, Assistant for text
+   LAYOUT laptop: big total + seating plan side by side, then the list. phone: total, plan, list as cards */
+:root{
+  --bg:#f4f6f2;--paper:#fff;--ink:#1f2d26;--soft:#5c6a61;--line:#dde3da;
+  --green:#3f5a45;--green2:#9cb9a0;--field:#dfe6dd;--no:#9c3b34;--no2:#e9c9c3;--gold:#b0905a;--warn:#7a5b1e;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121a16;--paper:#1c2520;--ink:#eef2ec;--soft:#a9b7ad;--line:#33423a;
+  --green:#9dbd9f;--green2:#4f6b55;--field:#1b2620;--no:#ec8f84;--no2:#5a2b27;--gold:#cfb27a;--warn:#b38a3a;
+}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,.big{font-family:"Frank Ruhl Libre",serif;letter-spacing:-.01em;line-height:1.05}
+header.top{background:var(--field);padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:22px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between}
+.bar h1{margin:0;font-size:clamp(30px,4vw,42px)}
+.bar h1 small{display:block;font:400 16px Assistant,sans-serif;color:var(--soft);margin-top:6px;letter-spacing:0}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:600 15px Assistant,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--green)}
+.btn.main{background:var(--green);color:var(--paper);border-color:var(--green)}
+.btn svg{width:18px;height:18px}
+.demo{background:var(--warn);color:#fff;text-align:center;font-size:14px;padding:7px 16px}
+section{padding-block:22px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.hero{display:grid;gap:18px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr)}}
+.big{font-size:clamp(72px,10vw,120px);font-weight:700;margin:0;color:var(--green);font-variant-numeric:tabular-nums}
+.bigl{font-size:20px;margin:4px 0 18px}
+.split{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line);margin:6px 0 10px}
+.split i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--soft)}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:middle}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin-top:20px}
+.kpi{border-top:1px solid var(--line);padding-top:10px}
+.kpi b{display:block;font:700 30px "Frank Ruhl Libre",serif;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--soft);font-size:14px}
+.plan h2,.sec h2{font-size:clamp(24px,2.6vw,30px);margin:0 0 4px}
+.plan p.s,.sec p.s{margin:0 0 16px;color:var(--soft)}
+.seats{display:flex;flex-wrap:wrap;gap:14px 18px;align-content:flex-start;min-height:180px}
+.fam{display:flex;flex-direction:column;gap:6px;max-width:150px}
+.fam .ds{display:flex;flex-wrap:wrap;gap:4px}
+.fam .ds i{width:18px;height:18px;border-radius:50%;background:var(--green)}
+.fam .ds i.k{width:13px;height:13px;margin-top:5px;background:var(--green2)}
+.fam .ds i.n{background:transparent;border:2px solid var(--no2)}
+.fam span{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fam.no span{text-decoration:line-through;text-decoration-color:var(--no2)}
+.nothing{color:var(--soft);font-size:17px;padding:30px 0}
+.two{display:grid;gap:18px}
+@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:8em minmax(0,1fr) 2.5em;align-items:center;gap:10px;font-size:15px}
+.row .t{height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--green);border-radius:99px}
+.row b{text-align:left;font-variant-numeric:tabular-nums}
+.share label{display:block;font-weight:600;margin:0 0 6px}
+.copyline{display:flex;gap:8px;margin-bottom:16px}
+.copyline input,.share textarea{flex:1;width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);direction:ltr;text-align:left}
+.share textarea{min-height:120px;resize:vertical;margin-bottom:8px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px}
+.tabs button{border:0;background:transparent;color:var(--soft);font:600 15px Assistant,sans-serif;padding:8px 14px;border-radius:99px;cursor:pointer;min-height:38px}
+.tabs button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.search{font:inherit;font-size:16px;padding:9px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);width:min(260px,100%)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:right;font-weight:600;color:var(--soft);font-size:14px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{font-variant-numeric:tabular-nums;text-align:center}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.tag.y{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.tag.n{background:color-mix(in srgb,var(--no) 14%,transparent);color:var(--no)}
+.tag.h{background:color-mix(in srgb,var(--gold) 20%,transparent);color:var(--ink)}
+.ltr{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+.wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.wish{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px;direction:ltr;text-align:left}
+.wish p{margin:0 0 10px;font-family:"Frank Ruhl Libre",serif;font-size:18px;line-height:1.4}
+.wish span{color:var(--soft);font-size:14px}
+.login{max-width:420px;margin:12vh auto;text-align:center}
+.login input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:center;margin:16px 0 12px}
+.err{color:var(--no)}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600}
+@media(max-width:700px){
+  .stack thead{display:none}
+  .stack tr{display:grid;padding:12px 0;border-bottom:1px solid var(--line)}
+  .stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 2px;text-align:left}
+  .stack td::before{content:attr(data-l);color:var(--soft);font-size:14px;text-align:right;flex:none}
+  .stack td:first-child{font-weight:700;font-size:17px}
+  .stack td:first-child::before{display:none}
+  .stack td:empty{display:none}
+}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>מצב הדגמה: עדיין לא הוגדר scriptUrl ב־config.js. מוצגות כאן תשובות לדוגמה ותשובות שנשלחו מהדפדפן הזה בלבד.</div>
+
+<div id="loginView" class="wrap" hidden>
+  <form class="panel login" id="loginForm">
+    <h1 style="margin:0;font-size:34px">אישורי הגעה</h1>
+    <p style="color:var(--soft);margin:8px 0 0">הקלד את קוד הניהול שבחרת בסקריפט (ADMIN_KEY)</p>
+    <input id="keyIn" type="password" autocomplete="current-password" aria-label="קוד ניהול">
+    <p class="err" id="loginErr" hidden></p>
+    <button class="btn main" type="submit" style="width:100%;justify-content:center">כניסה</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="wrap bar">
+      <h1>אישורי הגעה לחתונה<small id="updated">טוען…</small></h1>
+      <div class="actions">
+        <button class="btn" id="refresh" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>רענון</button>
+        <button class="btn" id="csv" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16"/></svg>הורדה לאקסל</button>
+        <button class="btn" id="logout" type="button" hidden>יציאה</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="panel">
+        <p class="big" id="total">0</p>
+        <p class="bigl">אורחים אישרו הגעה</p>
+        <div class="split" aria-hidden="true"><i id="spY" style="background:var(--green)"></i><i id="spN" style="background:var(--no)"></i></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--green)"></i>מגיעים <b id="lgY">0</b> משפחות</span>
+          <span><i class="dot" style="background:var(--no)"></i>לא מגיעים <b id="lgN">0</b></span>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><b id="kA">0</b><span>מבוגרים</span></div>
+          <div class="kpi"><b id="kC">0</b><span>ילדים</span></div>
+          <div class="kpi"><b id="kH">0</b><span>צריכים עזרה בלינה/הסעה</span></div>
+          <div class="kpi"><b id="kR">0</b><span>סה״כ תשובות</span></div>
+        </div>
+      </div>
+      <div class="panel plan">
+        <h2>מי מגיע</h2>
+        <p class="s">כל עיגול הוא אדם. עיגול קטן הוא ילד, עיגול ריק הוא מי שלא יגיע.</p>
+        <div class="seats" id="seats"></div>
+      </div>
+    </section>
+
+    <section class="two">
+      <div class="panel sec">
+        <h2>אוכל</h2>
+        <p class="s">לפי מספר האנשים בכל משפחה שמגיעה</p>
+        <div class="rows" id="diet"></div>
+        <p class="s" id="allergyNote" style="margin-top:14px"></p>
+      </div>
+      <div class="panel sec share">
+        <h2>שליחת ההזמנה</h2>
+        <p class="s">זה הקישור שהמשפחה מקבלת. הם יראו את ההזמנה והטופס בצרפתית.</p>
+        <label for="link">קישור לאורחים</label>
+        <div class="copyline"><input id="link" readonly><button class="btn" type="button" data-copy="link">העתקה</button></div>
+        <label for="waText">הודעה מוכנה בצרפתית (לוואטסאפ)</label>
+        <textarea id="waText"></textarea>
+        <div class="actions"><button class="btn" type="button" data-copy="waText">העתקת ההודעה</button><a class="btn main" id="waLink" href="#" target="_blank" rel="noopener">פתיחה בוואטסאפ</a></div>
+      </div>
+    </section>
+
+    <section class="panel sec">
+      <div class="tools">
+        <h2 style="margin:0">כל התשובות</h2>
+        <div class="actions" style="align-items:center">
+          <div class="tabs" role="group" aria-label="סינון">
+            <button type="button" data-f="all" aria-pressed="true">הכל</button>
+            <button type="button" data-f="yes" aria-pressed="false">מגיעים</button>
+            <button type="button" data-f="no" aria-pressed="false">לא מגיעים</button>
+            <button type="button" data-f="help" aria-pressed="false">צריכים עזרה</button>
+          </div>
+          <input class="search" id="q" type="search" placeholder="חיפוש שם" aria-label="חיפוש שם">
+        </div>
+      </div>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>שם</th><th>תשובה</th><th>מבוגרים</th><th>ילדים</th><th>מלווים</th><th>אוכל</th><th>לינה/הסעה</th><th>טלפון</th><th>נשלח</th></tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>ברכות לזוג</h2>
+      <p class="s">מה שהאורחים כתבו בטופס, בשפת המקור</p>
+      <div class="wishes" id="wishes"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+{
+const C = Object.assign({scriptUrl:"",couple:""}, window.RSVP_CONFIG||{});
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DIET_HE = {"Classique":"רגיל","Végétarien":"צמחוני","Végan":"טבעוני","Sans gluten":"ללא גלוטן","Autre":"אחר"};
+const SAMPLE = [
+  {id:"s1",name:"Famille Cohen (דוגמה)",attending:"yes",adults:2,children:2,guestNames:"Sarah, Léo, Emma",diet:"Classique",allergies:"",accommodation:"yes",phone:"+33 6 00 00 00 01",message:"Félicitations ! Nous sommes tellement heureux pour vous.",createdAt:"2026-11-28T18:20:00Z"},
+  {id:"s2",name:"Marc et Julie Levy (דוגמה)",attending:"yes",adults:2,children:0,guestNames:"Julie",diet:"Végétarien",allergies:"Noix",accommodation:"no",phone:"",message:"",createdAt:"2026-11-29T09:05:00Z"},
+  {id:"s3",name:"Mamie Rachel (דוגמה)",attending:"no",adults:0,children:0,diet:"",accommodation:"",phone:"",message:"Je serai avec vous par le cœur. Mille bisous.",createdAt:"2026-11-30T12:40:00Z"},
+  {id:"s4",name:"David Azoulay (דוגמה)",attending:"yes",adults:1,children:0,diet:"Sans gluten",allergies:"",accommodation:"yes",phone:"+33 7 00 00 00 04",message:"",createdAt:"2026-12-01T20:15:00Z"}
+];
+let rows = [], filt = "all", key = ls.get("rsvp_admin_key") || "";
+
+const guestLink = new URL("index.html", location.href).href.replace(/index\.html$/, "");
+$("link").value = guestLink;
+const wa = `Bonjour à tous ! 💍\n\nNous avons la joie de vous inviter à notre mariage${C.couple ? " (" + C.couple + ")" : ""}.\nVous trouverez le faire-part et pourrez confirmer votre présence ici :\n${guestLink}\n\nNous serions tellement heureux de vous voir parmi nous !`;
+$("waText").value = wa;
+const paintWa = () => $("waLink").href = "https://wa.me/?text=" + encodeURIComponent($("waText").value);
+$("waText").oninput = paintWa; paintWa();
+
+function toast(t){ const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 1800); }
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+  const el = $(b.dataset.copy);
+  try { await navigator.clipboard.writeText(el.value); toast("הועתק"); } catch (e) { el.select(); toast("סמן והעתק ידנית"); }
+});
+
+async function load(){
+  $("updated").textContent = "טוען…";
+  if (!C.scriptUrl) {
+    let mine = []; try { mine = JSON.parse(ls.get("rsvp_demo")) || []; } catch (e) {}
+    rows = mine.concat(SAMPLE);
+  } else {
+    const r = await fetch(C.scriptUrl + "?action=list&key=" + encodeURIComponent(key)).then(r => r.json());
+    if (!r.ok) { if (r.error === "bad_key") { ls.del("rsvp_admin_key"); key = ""; showLogin("הקוד לא נכון"); return; } throw new Error(r.error); }
+    rows = r.rows;
+  }
+  rows.sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)));
+  render();
+  $("updated").textContent = "עודכן ב־" + new Date().toLocaleTimeString("he-IL", {hour:"2-digit", minute:"2-digit"}) + (C.couple ? " · " + C.couple : "");
+}
+
+const yes = r => r.attending === "yes";
+const ppl = r => (+r.adults || 0) + (+r.children || 0);
+const when = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString("he-IL", {day:"numeric", month:"numeric"}); };
+
+function render(){
+  const Y = rows.filter(yes), N = rows.filter(r => !yes(r));
+  const A = Y.reduce((s, r) => s + (+r.adults || 0), 0), K = Y.reduce((s, r) => s + (+r.children || 0), 0);
+  $("total").textContent = A + K;
+  $("lgY").textContent = Y.length; $("lgN").textContent = N.length;
+  $("spY").style.width = rows.length ? Y.length / rows.length * 100 + "%" : "0";
+  $("spN").style.width = rows.length ? N.length / rows.length * 100 + "%" : "0";
+  $("kA").textContent = A; $("kC").textContent = K; $("kR").textContent = rows.length;
+  $("kH").textContent = Y.filter(r => r.accommodation === "yes").length;
+
+  $("seats").innerHTML = rows.length ? Y.concat(N).map(r => {
+    const dots = yes(r) ? "<i></i>".repeat(+r.adults || 0) + '<i class="k"></i>'.repeat(+r.children || 0) : '<i class="n"></i>';
+    return `<div class="fam${yes(r) ? "" : " no"}" title="${esc(r.name)}"><div class="ds">${dots}</div><span>${esc(r.name)}</span></div>`;
+  }).join("") : '<p class="nothing">עדיין אין תשובות. ברגע שמישהו ימלא את הטופס הוא יופיע כאן.</p>';
+
+  const tally = {};
+  Y.forEach(r => { const k = DIET_HE[r.diet] || "לא צוין"; tally[k] = (tally[k] || 0) + ppl(r); });
+  const max = Math.max(1, ...Object.values(tally));
+  const entries = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+  $("diet").innerHTML = entries.length ? entries.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><div class="t"><i style="width:${v / max * 100}%"></i></div><b>${v}</b></div>`).join("") : '<p class="nothing" style="padding:8px 0">אין עדיין נתונים</p>';
+  const al = Y.filter(r => r.allergies);
+  $("allergyNote").textContent = al.length ? "אלרגיות והערות: " + al.map(r => r.name + " (" + r.allergies + ")").join(" · ") : "";
+
+  table();
+  const W = rows.filter(r => r.message);
+  $("wishes").innerHTML = W.length ? W.map(r => `<div class="wish"><p>${esc(r.message)}</p><span>${esc(r.name)}</span></div>`).join("") : '<p class="nothing">עוד אין ברכות.</p>';
+}
+
+function table(){
+  const q = $("q").value.trim().toLowerCase();
+  const list = rows.filter(r => (filt === "all" || (filt === "yes" && yes(r)) || (filt === "no" && !yes(r)) || (filt === "help" && r.accommodation === "yes")) && (!q || String(r.name).toLowerCase().includes(q)));
+  $("tb").innerHTML = list.length ? list.map(r => `<tr>
+    <td data-l="שם">${esc(r.name)}</td>
+    <td data-l="תשובה">${yes(r) ? '<span class="tag y">מגיע/ה</span>' : '<span class="tag n">לא מגיע/ה</span>'}</td>
+    <td data-l="מבוגרים" class="n">${yes(r) ? +r.adults || 0 : ""}</td>
+    <td data-l="ילדים" class="n">${yes(r) ? +r.children || 0 : ""}</td>
+    <td data-l="מלווים"><span class="ltr">${esc(r.guestNames)}</span></td>
+    <td data-l="אוכל">${esc(DIET_HE[r.diet] || "")}${r.allergies ? " · " + '<span class="ltr">' + esc(r.allergies) + "</span>" : ""}</td>
+    <td data-l="לינה/הסעה">${r.accommodation === "yes" ? '<span class="tag h">צריכים עזרה</span>' : ""}</td>
+    <td data-l="טלפון">${r.phone ? `<a class="ltr" href="https://wa.me/${esc(String(r.phone).replace(/\D/g, ""))}" target="_blank" rel="noopener">${esc(r.phone)}</a>` : ""}</td>
+    <td data-l="נשלח" class="n">${when(r.updatedAt || r.createdAt)}</td></tr>`).join("") : '<tr><td colspan="9" class="nothing">אין תוצאות</td></tr>';
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  filt = b.dataset.f; document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === b)); table();
+});
+$("q").oninput = table;
+
+$("csv").onclick = () => {
+  const head = ["שם","תשובה","מבוגרים","ילדים","מלווים","אוכל","אלרגיות","עזרה בלינה/הסעה","טלפון","ברכה","נשלח"];
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const lines = rows.map(r => [r.name, yes(r) ? "מגיע" : "לא מגיע", yes(r) ? r.adults : 0, yes(r) ? r.children : 0, r.guestNames, DIET_HE[r.diet] || "", r.allergies, r.accommodation === "yes" ? "כן" : "", r.phone, r.message, when(r.updatedAt || r.createdAt)].map(q).join(","));
+  const blob = new Blob(["﻿" + [head.map(q).join(","), ...lines].join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "אישורי-הגעה.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$("refresh").onclick = () => load().catch(fail);
+$("logout").onclick = () => { ls.del("rsvp_admin_key"); key = ""; showLogin(); };
+
+function fail(){ $("updated").textContent = "לא הצלחתי לטעון. בדוק את החיבור ואת scriptUrl ולחץ רענון."; }
+function showLogin(msg){ $("app").hidden = true; $("loginView").hidden = false; $("loginErr").hidden = !msg; $("loginErr").textContent = msg || ""; $("keyIn").focus(); }
+function showApp(){ $("loginView").hidden = true; $("app").hidden = false; load().catch(fail); }
+$("loginForm").onsubmit = e => { e.preventDefault(); key = $("keyIn").value.trim(); if (!key) return; ls.set("rsvp_admin_key", key); showApp(); };
+
+if (!C.scriptUrl) { $("demo").hidden = false; showApp(); }
+else { $("logout").hidden = false; key ? showApp() : showLogin(); }
+setInterval(() => { if (!document.hidden && !$("app").hidden) load().catch(fail); }, 60000);
+}
+</script>
+</body>
+</html>
